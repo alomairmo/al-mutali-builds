@@ -20,6 +20,9 @@ for i in 0 1 2 3 4 5; do
 done | base64 -d > "$archive"
 check "$archive" 0dc6144e69c3873507d2bc1646d9207ea707939cd4ad02491364f9b85721d7ab
 tar -xJf "$archive" -C "$CI_PROJECT_DIR"
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/aee96a51044b100272e3b1c9473977614d933e35/source-v14/worker-v14.js /tmp/al-mutali-v14-worker.js
+check /tmp/al-mutali-v14-worker.js 470a9cac7b294568b46ee6017df8e979d7769b0600d62044a0675c7d76e3fd5c
+cp /tmp/al-mutali-v14-worker.js "$CI_PROJECT_DIR/worker.js"
 
 mkdir -p "$CI_PROJECT_DIR/public/assets/mindmaps/vendor"
 cd "$CI_PROJECT_DIR/public"
