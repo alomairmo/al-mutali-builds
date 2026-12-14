@@ -46,6 +46,7 @@ check "$CI_PROJECT_DIR/src/components/PdfReader.tsx" f3abfd9b1dc104131fc56076dda
 check "$CI_PROJECT_DIR/public/sw.js" 76efe22db8163172d3fff426f7919d3192d3034308c90d2448d1ccc394350f26
 
 fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/f7e2b098ad2e11d1e984020e10921a92be45a306/source-v18/overrides-v18.b64 /tmp/al-mutali-v18-overrides.b64
+base64 -d /tmp/al-mutali-v18-overrides.b64 > /tmp/al-mutali-v18-overrides.tar.xz
 check /tmp/al-mutali-v18-overrides.tar.xz 7b622cca27c5a0d80c17cac89ed1034df19ad3d5917b614a63f926795a0701fe
 mkdir -p /tmp/al-mutali-v18-overrides
 tar -xJf /tmp/al-mutali-v18-overrides.tar.xz -C /tmp/al-mutali-v18-overrides
