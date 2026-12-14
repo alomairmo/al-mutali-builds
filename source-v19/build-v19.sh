@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fetch() {
+  curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 120 "$1" -o "$2"
+}
+
+check() {
+  printf '%s  %s\n' "$2" "$1" | sha256sum -c -
+}
+
+archive=/tmp/al-mutali-v14.tar.xz
+base=https://raw.githubusercontent.com/alomairmo/al-mutali-builds/4c802f385ee51ecd24bda1b56da73e6094c2e287/source-v14
+rm -f "$archive" /tmp/al-mutali-v14-part-*.b64
+for i in 0 1 2 3 4 5; do
+  fetch "$base/part$i.b64" "/tmp/al-mutali-v14-part-$i.b64"
+done
+for i in 0 1 2 3 4 5; do
+  cat "/tmp/al-mutali-v14-part-$i.b64"
+done | base64 -d > "$archive"
+check "$archive" 0dc6144e69c3873507d2bc1646d9207ea707939cd4ad02491364f9b85721d7ab
+tar -xJf "$archive" -C "$CI_PROJECT_DIR"
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/aee96a51044b100272e3b1c9473977614d933e35/source-v14/worker-v14.js /tmp/al-mutali-v14-worker.js
+check /tmp/al-mutali-v14-worker.js 470a9cac7b294568b46ee6017df8e979d7769b0600d62044a0675c7d76e3fd5c
+cp /tmp/al-mutali-v14-worker.js "$CI_PROJECT_DIR/worker.js"
+
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/852c2578fa096388f4f16eb72213dc3cc0c55913/source-v15/overrides-v15.b64 /tmp/al-mutali-v15-overrides.b64
+base64 -d /tmp/al-mutali-v15-overrides.b64 > /tmp/al-mutali-v15-overrides.tar.xz
+check /tmp/al-mutali-v15-overrides.tar.xz b9f4fd076c30a727cc5948c02d88a788598683f932d9c701049821b6a6af5276
+tar -xJf /tmp/al-mutali-v15-overrides.tar.xz -C "$CI_PROJECT_DIR"
+check "$CI_PROJECT_DIR/src/components/PdfReader.tsx" 5070afaeb4227a99daa674e8307b29856f837fedb098e54f3eac0cf9ed71422f
+check "$CI_PROJECT_DIR/public/sw.js" 3de468b49a2584b6ce8469cf77dfbe72ff237e2254ace13cbcfec2a2622e6198
+
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/7fc5927bd3a14fc8d6bcfda1ce1c1ba5c2f3ee20/source-v16/overrides-v16.b64 /tmp/al-mutali-v16-overrides.b64
+base64 -d /tmp/al-mutali-v16-overrides.b64 > /tmp/al-mutali-v16-overrides.tar.xz
+check /tmp/al-mutali-v16-overrides.tar.xz 62def44ce420568e922bcf7779814d30da36ded84b2f276282f592085c6d9592
+tar -xJf /tmp/al-mutali-v16-overrides.tar.xz -C "$CI_PROJECT_DIR"
+check "$CI_PROJECT_DIR/src/components/PdfReader.tsx" 67f3cafa3759003a04f925e4ded2aef8e39f70ba3cbb0dfa017a3f2dbef553d6
+check "$CI_PROJECT_DIR/public/sw.js" dc4d0236c4f7df14ac5efd538fe07796282221c67827ae56388c6976ef8b69c9
+
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/8d0302647bb1648bea3dfb4055e91c1d9cb97369/source-v17/overrides-v17.b64 /tmp/al-mutali-v17-overrides.b64
+base64 -d /tmp/al-mutali-v17-overrides.b64 > /tmp/al-mutali-v17-overrides.tar.xz
+check /tmp/al-mutali-v17-overrides.tar.xz 35e9f1cea847fdcd3e310c63f720abe194910019686fa1af2b89425b2362e11a
+tar -xJf /tmp/al-mutali-v17-overrides.tar.xz -C "$CI_PROJECT_DIR"
+check "$CI_PROJECT_DIR/src/components/PdfReader.tsx" f3abfd9b1dc104131fc56076dda70dd53a82ebc70699858cf9778c153df2363b
+check "$CI_PROJECT_DIR/public/sw.js" 76efe22db8163172d3fff426f7919d3192d3034308c90d2448d1ccc394350f26
+
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/f7e2b098ad2e11d1e984020e10921a92be45a306/source-v18/overrides-v18.b64 /tmp/al-mutali-v18-overrides.b64
+base64 -d /tmp/al-mutali-v18-overrides.b64 > /tmp/al-mutali-v18-overrides.tar.xz
+check /tmp/al-mutali-v18-overrides.tar.xz 7b622cca27c5a0d80c17cac89ed1034df19ad3d5917b614a63f926795a0701fe
+mkdir -p /tmp/al-mutali-v18-overrides
+tar -xJf /tmp/al-mutali-v18-overrides.tar.xz -C /tmp/al-mutali-v18-overrides
+patch -d "$CI_PROJECT_DIR" -p1 < /tmp/al-mutali-v18-overrides/v18.patch
+cp /tmp/al-mutali-v18-overrides/sw.js "$CI_PROJECT_DIR/public/sw.js"
+check "$CI_PROJECT_DIR/src/components/PdfReader.tsx" 82e114b27c2868ba50fdfac33d3c0cb45a22d1f56feeb45b355b1df852159363
+check "$CI_PROJECT_DIR/src/App.css" 113c5abed9b6dbea397b8bd52604045bd26dc8612acc96750ae8327171ec0536
+check "$CI_PROJECT_DIR/public/sw.js" 494d5c9a3d61d827855052b95192e3009199d23349c02387ef5070bb5221a583
+
+fetch https://raw.githubusercontent.com/alomairmo/al-mutali-builds/98289f51fdd7f927cf856653ce4eaaf6420ec69e/source-v19/overrides-v19.b64 /tmp/al-mutali-v19-overrides.b64
+base64 -d /tmp/al-mutali-v19-overrides.b64 > /tmp/al-mutali-v19-overrides.tar.xz
+check /tmp/al-mutali-v19-overrides.tar.xz e231d049c539c85708f6f2767b69538a31f6201fcadd07c00df115d95a97f2ec
+mkdir -p /tmp/al-mutali-v19-overrides
+tar -xJf /tmp/al-mutali-v19-overrides.tar.xz -C /tmp/al-mutali-v19-overrides
+patch -d "$CI_PROJECT_DIR" -p1 < /tmp/al-mutali-v19-overrides/v19.patch
+check "$CI_PROJECT_DIR/src/App.tsx" 6c41d647480531ea35ebf8b4c1755808e68958555a02b661ed0f8b1cbff2b1f8
+check "$CI_PROJECT_DIR/src/App.css" efea40b9c0e520e9e433471b44e516707019b3b8de59b89ba3151a84a4243bed
+check "$CI_PROJECT_DIR/src/components/PdfReader.tsx" 71d02b1f2e5982b94aaeac0cb19d52d24330557e6ed84a02e5f7d1400460f664
+check "$CI_PROJECT_DIR/src/components/SpeedReading.tsx" fc3195a097f01c802c30a8efef57e4c45c9e1594c1f2abf754e0e54d94ed142a
+check "$CI_PROJECT_DIR/src/lib/speedReading.ts" c2182d99e0b08548a4e45a1020863b39268c7cab16cf0f732a9a839cd2d3203a
+check "$CI_PROJECT_DIR/public/sw.js" a0d976ddb0ed270dbfec514bb1603f37eb794c7008a9deb754df6997fd7eca59
+
+mkdir -p "$CI_PROJECT_DIR/public/assets/mindmaps/vendor"
+cd "$CI_PROJECT_DIR/public"
+for item in \
+  apple-touch-icon.png:4fd6a2275a5cf3602d3ad7c2fee4d1a868460a80776d2ce406006ce986179a3e \
+  icon-192.png:b77a44b3a44b7b8442e33350e072cb91dc0452173521d7e52b22c9e0f7c12e36 \
+  icon-512.png:fb088f0834dcc6b6a93b3fdf3948b4da26543e399d0368270a0bf66566f1d3da \
+  namthaja-logo.png:d2b86392e11c120f48f78cb48850a6baf7d6aff8c029ace791ba85c0976ce026
+do
+  name=${item%%:*}
+  hash=${item#*:}
+  fetch "https://namthaja.app/Al-Mutali/$name" "$name"
+  check "$name" "$hash"
+done
+
+cd "$CI_PROJECT_DIR/public/assets/mindmaps/vendor"
+fetch https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js html2canvas.min.js
+check html2canvas.min.js e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb
+fetch https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js jspdf.umd.min.js
+check jspdf.umd.min.js 98ccf17aa10c20bb1301762618fcc9b6ab3a4e7f26b6071d64d0b41154df3875
+fetch https://cdn.tailwindcss.com/3.4.17 tailwindcss.js
+check tailwindcss.js 176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15
